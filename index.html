@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notlarım</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sol taraf: not listesi -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>Notlarım</h1>
+      <button id="new-note" title="Yeni not">+ Yeni</button>
+    </div>
+    <input id="search" type="search" placeholder="Notlarda ara...">
+    <ul id="note-list"></ul>
+    <div class="sidebar-footer">
+      <button id="export">Yedek al</button>
+      <label class="import-label">
+        Yedekten yükle
+        <input id="import" type="file" accept=".json" hidden>
+      </label>
+    </div>
+  </aside>
+
+  <!-- Sağ taraf: seçili notun düzenleyicisi -->
+  <main class="editor">
+    <div id="empty-state">Bir not seç ya da <strong>+ Yeni</strong> ile oluştur.</div>
+    <div id="editor-area" hidden>
+      <div class="editor-toolbar">
+        <input id="note-title" type="text" placeholder="Başlık">
+        <button id="pin-note" title="Sabitle">📌</button>
+        <button id="delete-note" title="Sil">🗑</button>
+      </div>
+      <textarea id="note-content" placeholder="Yazmaya başla..."></textarea>
+      <div id="status"></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
