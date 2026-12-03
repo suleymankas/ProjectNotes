@@ -22,10 +22,28 @@ let activeId = null;       // şu an açık olan notun kimliği
 // ---------- Kaydetme / yükleme ----------
 function loadNotes() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? saved.map(normalizeNote).filter(Boolean) : [];
   } catch {
     return [];
   }
+}
+
+// Eksik veya bozuk alanları olan bir notu güvenli hâle getirir.
+// Not sayılamayacak bir şeyse (ör. sayı, metin) null döner.
+function normalizeNote(n, index) {
+  if (!n || typeof n !== "object" || Array.isArray(n)) return null;
+  const now = Date.now();
+  const createdAt = Number(n.createdAt) || Number(n.updatedAt) || now;
+  return {
+    ...n,
+    id: n.id != null && n.id !== "" ? String(n.id) : now + "-" + index,
+    title: typeof n.title === "string" ? n.title : "",
+    content: typeof n.content === "string" ? n.content : "",
+    pinned: Boolean(n.pinned),
+    createdAt,
+    updatedAt: Number(n.updatedAt) || createdAt,
+  };
 }
 
 function saveNotes() {
@@ -146,13 +164,18 @@ function importNotes(file) {
     try {
       const imported = JSON.parse(reader.result);
       if (!Array.isArray(imported)) throw new Error();
+      const valid = imported.map(normalizeNote).filter(Boolean);
+      if (valid.length === 0 && imported.length > 0) throw new Error();
       // Aynı kimlikte not varsa yenisiyle değiştir, yoksa ekle
       const byId = new Map(notes.map((n) => [n.id, n]));
-      imported.forEach((n) => byId.set(n.id, n));
+      valid.forEach((n) => byId.set(n.id, n));
       notes = [...byId.values()];
       saveNotes();
-      renderList();
-      alert(imported.length + " not yüklendi.");
+      // Açık not yedekten gelen sürümle değiştiyse düzenleyiciyi de yenile
+      if (activeId) openNote(activeId);
+      else renderList();
+      const skipped = imported.length - valid.length;
+      alert(valid.length + " not yüklendi." + (skipped ? " " + skipped + " bozuk kayıt atlandı." : ""));
     } catch {
       alert("Bu dosya geçerli bir yedek değil.");
     }
